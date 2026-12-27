@@ -1,0 +1,40 @@
+{% macro token() %}<input type="hidden" name="csrf" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro notices() %}
+{% for kind, text in get_flashed_messages(with_categories=true) %}
+<div class="notice {{ kind }}" role="{{ 'alert' if kind == 'error' else 'status' }}">
+  {% if kind == "undo" %}
+  <span>Entry deleted.</span>
+  <form method="post" action="{{ url_for('main.delete_or_restore', expense_id=text|int, action='restore') }}">
+    {{ token() }}<input type="hidden" name="month" value="{{ month }}">
+    <button class="link">Undo</button>
+  </form>
+  {% else %}{{ text }}{% endif %}
+</div>
+{% endfor %}
+{% endmacro %}
+
+{% macro expense_fields(draft, categories, day) %}
+<label>What did you buy?<input name="item" maxlength="80" required value="{{ draft.item or '' }}"></label>
+<label>Amount in ₹<input name="amount" inputmode="decimal" required value="{{ draft.amount or '' }}"></label>
+<label>Category<select name="category">
+  {% for name in categories %}<option {{ 'selected' if name == draft.category }}>{{ name }}</option>{% endfor %}
+</select></label>
+<label>Date<input type="date" name="spent_on" required value="{{ draft.spent_on or day }}"></label>
+{% endmacro %}
+
+{% macro columns(bars, top, label, height="10rem") %}
+{# bars: list of (axis label, tooltip, paise, always show label) #}
+<div class="chart" role="img" aria-label="{{ label }}">
+  <div class="plot" style="--height: {{ height }}">
+    <div class="grid"><span>{{ top|inr_short }}</span></div>
+    <div class="grid" style="top: 50%"><span>{{ (top / 2)|int|inr_short }}</span></div>
+    {% for _, tip, paise, _ in bars %}
+    <div class="slot" data-tip="{{ tip }}"><i style="height: {{ (100 * paise / top)|round(2) }}%"></i></div>
+    {% endfor %}
+  </div>
+  <div class="axis" aria-hidden="true">
+    {% for text, _, _, major in bars %}<span class="{{ '' if major else 'minor' }}">{{ text }}</span>{% endfor %}
+  </div>
+</div>
+{% endmacro %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Year | Khata{% endblock %}
+{% block main %}
+{% if highest %}
+<div><h1>{{ total|inr_short }} in twelve months</h1>
+<p>{{ highest[0].name }} {{ highest[0].year }} was the highest, at {{ highest[1]|inr_short }}. {{ this_month.name }} is still open.</p></div>
+<section>
+  <h2>Spending by month</h2>
+  {% set bars = [] %}
+  {% for month, paise in months %}{% set _ = bars.append((month.name[:3], month.name ~ " " ~ month.year ~ ": " ~ paise|inr_short, paise, loop.index is odd)) %}{% endfor %}
+  {{ parts.columns(bars, top, "Spending in each of the last twelve months. The table below holds the same numbers.", "15rem") }}
+</section>
+<div class="columns">
+  <section><h2>Largest entries</h2>
+    <table class="ledger"><thead><tr><th class="day">Date</th><th>Item</th><th class="number">Amount</th></tr></thead><tbody>
+    {% for e in biggest %}<tr><td class="day">{{ e.spent_on.strftime("%d %b %Y") }}</td><td>{{ e.item }}</td><td class="number">{{ e.paise|inr }}</td></tr>{% endfor %}
+    </tbody></table></section>
+  <section><h2>Month by month</h2>
+    <table class="ledger"><thead><tr><th class="day">Month</th><th class="number">Spent</th></tr></thead><tbody>
+    {% for month, paise in months|reverse %}<tr><td class="day"><a href="{{ url_for('main.month', text=month) }}">{{ month.name }} {{ month.year }}</a></td><td class="number">{{ paise|inr_short }}</td></tr>{% endfor %}
+    </tbody></table></section>
+</div>
+{% else %}
+<div><h1>Your year starts here</h1><p>Add a few expenses and this page will compare your months. <a href="{{ url_for('main.home') }}">Add an expense</a></p></div>
+{% endif %}
+{% endblock %}

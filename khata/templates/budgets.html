@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Budgets | Khata{% endblock %}
+{% block main %}
+<div><h1>Monthly budgets</h1>
+<p>The same amounts apply to every month. Leave a box empty for no limit.</p></div>
+<form method="post" class="stack budget-form">{{ parts.token() }}
+  {% for name in categories %}
+  <label>{{ name }}<input class="number" name="{{ name }}" inputmode="decimal" placeholder="₹" value="{{ values.get(name, '') }}"></label>
+  {% endfor %}
+  <button class="primary">Save budgets</button>
+</form>
+{% endblock %}

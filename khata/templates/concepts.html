@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}How it works | Khata{% endblock %}
+{% block main %}
+<div><h1>How it works</h1>
+<p>Khata is a Flask app in plain Python with an SQLite database. This is where each idea from the Python notes does a real job.</p></div>
+{% for level, items in levels.items() %}
+<section><h2>{{ level }}</h2>
+  <table class="ledger concepts"><thead><tr><th>Idea</th><th>File</th><th>What it does here</th></tr></thead><tbody>
+  {% for idea, file, job in items %}<tr><td>{{ idea }}</td><td><code>{{ file }}</code></td><td>{{ job }}</td></tr>{% endfor %}
+  </tbody></table></section>
+{% endfor %}
+{% endblock %}

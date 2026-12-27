@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | Khata{% endblock %}
+{% block main %}
+<div><h1>{{ title }}</h1><p>{{ advice }}</p></div>
+<p><a class="button" href="{{ url_for('main.home') }}">Go to this month</a></p>
+{% endblock %}

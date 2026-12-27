@@ -1,0 +1,36 @@
+{% import "_parts.html" as parts with context %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Khata{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+{% block body %}
+<div class="book">
+  <header class="spine"><div class="spine-inner">
+    <a class="wordmark" href="{{ url_for('main.home') }}">Khata</a>
+    <nav aria-label="Main">
+      {% set pages = [("main.home", "This month"), ("main.year", "Year"), ("main.budgets", "Budgets"), ("main.files", "Import and export")] if g.user else [("auth.login", "Sign in")] %}
+      {% for endpoint, name in pages + [("main.how_it_works", "How it works")] %}
+      <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint or (endpoint == "main.home" and request.endpoint == "main.month") %}aria-current="page"{% endif %}>{{ name }}</a>
+      {% endfor %}
+    </nav>
+    {% if g.user %}
+    <form method="post" action="{{ url_for('auth.logout') }}">{{ parts.token() }}
+      <button class="link">{{ "Leave the demo" if g.user.is_demo else "Sign out " ~ g.user.username }}</button>
+    </form>
+    {% endif %}
+  </div></header>
+  <main class="sheet">
+    {{ parts.notices() }}
+    {% block main %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+</body>
+</html>

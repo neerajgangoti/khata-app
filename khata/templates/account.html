@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set new = mode == "register" %}
+{% block title %}{{ "Create an account" if new else "Sign in" }} | Khata{% endblock %}
+{% block body %}
+<main class="cover">
+  <section class="cover-front">
+    <h1>Khata</h1>
+    <p>Write down what you spend. See what is left before the month ends.</p>
+    <form method="post" action="{{ url_for('auth.demo') }}">{{ parts.token() }}
+      <button>Open a demo book</button>
+    </form>
+    <p class="small"><a href="{{ url_for('main.how_it_works') }}">How the code works</a></p>
+  </section>
+  <section class="cover-inside">
+    <h2>{{ "Create an account" if new else "Sign in to your book" }}</h2>
+    {{ parts.notices() }}
+    <form method="post" class="stack">{{ parts.token() }}
+      <label>Username<input name="username" required autocomplete="username" value="{{ request.form.username or '' }}"></label>
+      <label>Password<input type="password" name="password" required {% if new %}minlength="8"{% endif %} autocomplete="{{ 'new-password' if new else 'current-password' }}"></label>
+      {% if new %}<p class="soft">Use at least 8 characters.</p>{% endif %}
+      <button class="primary">{{ "Create account" if new else "Sign in" }}</button>
+    </form>
+    {% if new %}<p>Already have a book? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+    {% else %}<p>New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>{% endif %}
+  </section>
+</main>
+{% endblock %}

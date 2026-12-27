@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ expense.item }} | Khata{% endblock %}
+{% block main %}
+<h1>Edit {{ expense.item }}</h1>
+<form method="post" class="stack">{{ parts.token() }}
+  {{ parts.expense_fields(draft, categories, expense.spent_on) }}
+  <div class="row"><button class="primary">Save changes</button>
+  <a class="button" href="{{ url_for('main.month', text='%d-%02d' % (expense.spent_on.year, expense.spent_on.month)) }}">Cancel</a></div>
+</form>
+{% endblock %}

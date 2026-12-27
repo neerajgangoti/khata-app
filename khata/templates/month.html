@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}{{ month.name }} {{ month.year }} | Khata{% endblock %}
+{% block main %}
+<header class="month-head">
+  <div>
+    {% if not report.budget %}
+    <h1>{{ report.spent|inr_short }} spent in {{ month.name }}</h1>
+    <p><a href="{{ url_for('main.budgets') }}">Set a budget</a> to see how much is left.</p>
+    {% elif report.left >= 0 %}
+    <h1>{{ report.left|inr_short }} left {{ "for" if report.days_left else "over from" }} {{ month.name }}</h1>
+    <p>You spent {{ report.spent|inr_short }} of {{ report.budget|inr_short }}.
+      {% if report.days_left %}That leaves {{ report.per_day|inr_short }} a day for {{ report.days_left }} day{{ "s" if report.days_left != 1 }}.{% endif %}</p>
+    {% else %}
+    <h1>{{ (-report.left)|inr_short }} over budget in {{ month.name }}</h1>
+    <p>You spent {{ report.spent|inr_short }} against a budget of {{ report.budget|inr_short }}.</p>
+    {% endif %}
+  </div>
+  <nav class="month-nav" aria-label="Month">
+    <a class="button" href="{{ url_for('main.month', text=month.shift(-1)) }}" aria-label="Previous month">‹</a>
+    <span>{{ month.name }} {{ month.year }}</span>
+    <a class="button" href="{{ url_for('main.month', text=month.shift(1)) }}" aria-label="Next month">›</a>
+  </nav>
+</header>
+
+<form class="new-entry" method="post" action="{{ url_for('main.add_expense') }}" aria-label="Add an expense">
+  {{ parts.token() }}<input type="hidden" name="month" value="{{ month }}">
+  {{ parts.expense_fields(draft, categories, default_day) }}
+  <button class="primary">Add expense</button>
+</form>
+
+{% if report.spent %}
+<section>
+  <h2>Spending by day</h2>
+  {% set bars = [] %}
+  {% for paise in report.by_day %}
+    {% set _ = bars.append((loop.index, loop.index ~ " " ~ month.name ~ ": " ~ paise|inr_short, paise, loop.index in (1, 5, 10, 15, 20, 25, 30))) %}
+  {% endfor %}
+  {{ parts.columns(bars, top, "Spending on each day of " ~ month.name ~ ". The entries below hold the same numbers.") }}
+</section>
+{% endif %}
+
+<div class="columns">
+  <section>
+    <h2>Entries</h2>
+    <form class="filters" method="get" role="search">
+      <input name="q" value="{{ words }}" placeholder="Search items" aria-label="Search items">
+      <select name="category" aria-label="Category"><option value="">All categories</option>
+        {% for name in categories %}<option {{ "selected" if name == category }}>{{ name }}</option>{% endfor %}</select>
+      <button>Filter</button>
+      {% if words or category %}<a href="{{ url_for('main.month', text=month) }}">Clear</a>{% endif %}
+    </form>
+    {% if entries %}
+    <table class="ledger">
+      <thead><tr><th class="day">Date</th><th>Item</th><th class="cat">Category</th><th class="number">Amount</th><th class="act"><span class="sr-only">Delete</span></th></tr></thead>
+      <tbody>
+      {% for e in entries %}
+      <tr>
+        <td class="day">{% if loop.first or e.spent_on != entries[loop.index0 - 1].spent_on %}{{ e.spent_on.day }} {{ month.name[:3] }}{% else %}<span class="sr-only">{{ e.spent_on.day }} {{ month.name[:3] }}</span>{% endif %}</td>
+        <td><a href="{{ url_for('main.edit_expense', expense_id=e.id) }}">{{ e.item }}</a></td>
+        <td class="cat soft">{{ e.category }}</td>
+        <td class="number">{{ e.paise|inr }}</td>
+        <td class="act"><form method="post" action="{{ url_for('main.delete_or_restore', expense_id=e.id, action='delete') }}">
+          {{ parts.token() }}<input type="hidden" name="month" value="{{ month }}">
+          <button class="link" aria-label="Delete {{ e.item }}">Delete</button></form></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+      <tfoot><tr><td class="day">Total</td><td></td><td class="cat"></td><td class="number">{{ entries|sum(attribute="paise")|inr }}</td><td></td></tr></tfoot>
+    </table>
+    {% elif words or category %}<p class="empty">No entries match. Try a shorter word or another category.</p>
+    {% else %}<p class="empty">Nothing written for {{ month.name }} yet. Add your first expense above.</p>{% endif %}
+  </section>
+
+  <section>
+    <h2>Budgets</h2>
+    {% if report.by_category %}
+    <ul class="budget">
+      {% for line in report.by_category %}
+      <li class="{{ 'over' if line.over_by }}">
+        <div><strong>{{ line.name }}</strong><span class="number">{{ line.spent|inr_short }}{% if line.budget %}<span class="soft"> of {{ line.budget|inr_short }}</span>{% endif %}</span></div>
+        {% if line.budget %}
+        <div class="meter" aria-hidden="true"><i style="width: {{ [line.percent, 100]|min }}%"></i></div>
+        <span class="state">{% if line.over_by %}{{ line.over_by|inr_short }} over{% else %}{{ (line.budget - line.spent)|inr_short }} left{% endif %}</span>
+        {% else %}<span class="soft">No budget set</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">Budgets appear here once you set them.</p>{% endif %}
+    <a href="{{ url_for('main.budgets') }}">Change budgets</a>
+    <p class="soft rates" data-rates="{{ report.spent }}" hidden></p>
+  </section>
+</div>
+{% endblock %}
